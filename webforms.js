@@ -23,6 +23,17 @@ try {
     }
 } catch {}
 
+// Reports a lead to whichever of these the page has loaded: Google Analytics (gtag) and the
+// Facebook pixel (fbq). Errors are ignored so that tracking can't make a sent form look like it failed.
+const reportLead = () => {
+    try {
+        window.gtag?.("event", "generate_lead");
+    } catch {}
+    try {
+        window.fbq?.("track", "Lead");
+    } catch {}
+};
+
 for (const form of document.querySelectorAll('form[action^="https://send.webforms.to/"]')) {
     const result = form.querySelector(".result");
 
@@ -69,11 +80,12 @@ for (const form of document.querySelectorAll('form[action^="https://send.webform
             form.reset();
             stamp();
             // WebForms replies with success even to spam. Only a real, new submission gets
-            // .success, which Google Tag Manager counts as a lead. Spam (quarantined, or a
-            // honeypot drop with no id) and duplicates get the same message with .spam.
+            // .success and is reported as a lead. Spam (quarantined, or a honeypot drop with
+            // no id) and duplicates get the same message with .spam.
             // A submission held because the monthly limit was reached is still a real lead.
             const isLead = (json.id || json.held) && !json.quarantined && !json.duplicate;
             show("Your message has been sent.", isLead ? "ok success" : "ok spam");
+            if (isLead) reportLead();
         } catch (err) {
             const message = err instanceof TypeError ? "Could not reach the server. Please try again." : err.message;
             show(message, "error failure");

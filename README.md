@@ -19,7 +19,7 @@ A small script that submits [WebForms](https://webforms.to) forms in the backgro
 2. Load the script at the end of the page, pinned to a release:
 
    ```html
-   <script src="https://cdn.jsdelivr.net/gh/ispb88/webformsto-ajax@v1.0.0/webforms.js"></script>
+   <script src="https://cdn.jsdelivr.net/gh/ispb88/webformsto-ajax@v2.1.0/webforms.js"></script>
    ```
 
 The script attaches to every form whose `action` starts with `https://send.webforms.to/`. There is nothing else to configure.
@@ -32,13 +32,22 @@ The script attaches to every form whose `action` starts with `https://send.webfo
 - Adds `_page` (the page URL) and, if there is an `email` field, `_replyto`, so replies go to the visitor.
 - Remembers where the visitor first came from (`utm_*`, `gclid`, `fbclid` and the referring site) in `localStorage`, and sends it with the form even on a later visit.
 
+## Lead tracking
+
+Each real, new submission is reported to whichever of these the page has loaded. Spam, duplicates and failures are not reported.
+
+- Google Analytics: `gtag("event", "generate_lead")`, GA4's standard event for leads.
+- Facebook pixel: `fbq("track", "Lead")`.
+
+If Google Tag Manager already sends these events for the form, remove its tags so leads aren't counted twice.
+
 ## Result classes
 
-The message inside `.result` is a `<span>` whose class tells you what happened. To use it as a Google Tag Manager trigger, match the CSS selector `.result .success`:
+The message inside `.result` is a `<span>` whose class tells you what happened:
 
 | Class | Meaning |
 | --- | --- |
-| `success` | A real, new submission. Count this as a lead. |
+| `success` | A real, new submission, reported as a lead. |
 | `spam` | WebForms accepted it, but it was spam, a honeypot drop or a duplicate. The visitor sees the same message. |
 | `failure` | The submission failed. The visitor sees the error. |
 
