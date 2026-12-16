@@ -1,6 +1,7 @@
 // Submits forms that post to WebForms (https://webforms.to) with fetch instead of leaving the page.
 // Applies to any <form action="https://send.webforms.to/wft_..."> and shows the outcome in the
-// form's .result element (.success, .spam or .failure).
+// form's .result element (.success, .spam or .failure). Also fires webforms_success, webforms_spam
+// or webforms_error on the form, so the page can track leads or react in its own way.
 
 // Remembers where the visitor originally came from: the ad tracking parameters and referring site
 // of their first visit that had any. Sent with the form even if they submit on a later visit.
@@ -23,17 +24,6 @@ try {
     }
 } catch {}
 
-// Reports a lead to whichever of these the page has loaded: Google Analytics (gtag) and the
-// Facebook pixel (fbq). Errors are ignored so that tracking can't make a sent form look like it failed.
-const reportLead = () => {
-    try {
-        window.gtag?.("event", "generate_lead");
-    } catch {}
-    try {
-        window.fbq?.("track", "Lead");
-    } catch {}
-};
-
 for (const form of document.querySelectorAll('form[action^="https://send.webforms.to/"]')) {
     const result = form.querySelector(".result");
 
@@ -53,6 +43,8 @@ for (const form of document.querySelectorAll('form[action^="https://send.webform
         span.textContent = text;
         result?.append(span);
     };
+
+    const announce = (status) => form.dispatchEvent(new CustomEvent(`webforms_${status}`, { bubbles: true }));
 
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -80,15 +72,16 @@ for (const form of document.querySelectorAll('form[action^="https://send.webform
             form.reset();
             stamp();
             // WebForms replies with success even to spam. Only a real, new submission gets
-            // .success and is reported as a lead. Spam (quarantined, or a honeypot drop with
-            // no id) and duplicates get the same message with .spam.
+            // .success and webforms_success. Spam (quarantined, or a honeypot drop with no id)
+            // and duplicates show the same message, but with .spam and webforms_spam.
             // A submission held because the monthly limit was reached is still a real lead.
             const isLead = (json.id || json.held) && !json.quarantined && !json.duplicate;
             show("Your message has been sent.", isLead ? "ok success" : "ok spam");
-            if (isLead) reportLead();
+            announce(isLead ? "success" : "spam");
         } catch (err) {
             const message = err instanceof TypeError ? "Could not reach the server. Please try again." : err.message;
             show(message, "error failure");
+            announce("error");
         } finally {
             elements.forEach((element, i) => (element.disabled = wasDisabled[i]));
         }
