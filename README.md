@@ -19,7 +19,7 @@ A small script that submits [WebForms](https://webforms.to) forms in the backgro
 2. Load the script at the end of the page, pinned to a release:
 
    ```html
-   <script src="https://cdn.jsdelivr.net/gh/ispb88/webformsto-ajax@v3.0.0/webforms.js"></script>
+   <script src="https://cdn.jsdelivr.net/gh/ispb88/webformsto-ajax@v4.0.0/webforms.js"></script>
    ```
 
 The script attaches to every form whose `action` starts with `https://send.webforms.to/`. There is nothing else to configure.
@@ -38,24 +38,21 @@ The script fires one of these events on the form after each submission. They bub
 
 | Event | Meaning |
 | --- | --- |
-| `webforms_success` | A real, new submission. Count this as a lead. |
-| `webforms_spam` | WebForms accepted it, but it was spam, a honeypot drop or a duplicate. |
-| `webforms_error` | The submission failed. |
+| `webforms:sent` | A real, new submission. Count this as a lead. |
+| `webforms:spam` | WebForms accepted it, but it was spam, a honeypot drop or a duplicate. |
+| `webforms:failed` | The submission failed. |
 
 The script does no tracking itself. For example, to report leads to Google Analytics:
 
 ```js
-document.addEventListener("webforms_success", () => gtag("event", "generate_lead"));
+document.addEventListener("webforms:sent", () => gtag("event", "generate_lead"));
 ```
 
 ## Result classes
 
-The message inside `.result` is a `<span>` whose class tells you what happened:
+The message inside `.result` is a `<span>` with one class, for styling: `sent`, `spam` or `failed`, matching the events above. Visitors see the same message for `spam` as for `sent`, so style them the same:
 
-| Class | Meaning |
-| --- | --- |
-| `success` | A real, new submission. |
-| `spam` | WebForms accepted it, but it was spam, a honeypot drop or a duplicate. The visitor sees the same message. |
-| `failure` | The submission failed. The visitor sees the error. |
-
-The span also has the class `ok` or `error` for styling. These are classes rather than ids, so a page can have several forms.
+```css
+.result .sent, .result .spam { color: green; }
+.result .failed { color: red; }
+```
