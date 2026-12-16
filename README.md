@@ -32,14 +32,14 @@ The script attaches to every form whose `action` starts with `https://send.webfo
 - Adds `_page` (the page URL) and, if there is an `email` field, `_replyto`, so replies go to the visitor.
 - Remembers where the visitor first came from (`utm_*`, `gclid`, `fbclid` and the referring site) in `localStorage`, and sends it with the form even on a later visit.
 
-## Result element ids
+## Result classes
 
-The message inside `.result` is a `<span>` whose id tells you what happened, for example as a Google Tag Manager trigger:
+The message inside `.result` is a `<span>` whose class tells you what happened. To use it as a Google Tag Manager trigger, match the CSS selector `.result .success`:
 
-| id | Meaning |
+| Class | Meaning |
 | --- | --- |
 | `success` | A real, new submission. Count this as a lead. |
-| `received` | WebForms accepted it, but it was spam, a honeypot drop or a duplicate. The visitor sees the same message. |
+| `spam` | WebForms accepted it, but it was spam, a honeypot drop or a duplicate. The visitor sees the same message. |
 | `failure` | The submission failed. The visitor sees the error. |
 
-The span also has the class `ok` or `error` for styling.
+The span also has the class `ok` or `error` for styling. These are classes rather than ids, so a page can have several forms.

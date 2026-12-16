@@ -1,6 +1,6 @@
 // Submits forms that post to WebForms (https://webforms.to) with fetch instead of leaving the page.
 // Applies to any <form action="https://send.webforms.to/wft_..."> and shows the outcome in the
-// form's .result element (#success or #failure).
+// form's .result element (.success, .spam or .failure).
 
 // Remembers where the visitor originally came from: the ad tracking parameters and referring site
 // of their first visit that had any. Sent with the form even if they submit on a later visit.
@@ -34,12 +34,11 @@ for (const form of document.querySelectorAll('form[action^="https://send.webform
     const stamp = () => (startTime.value = String(Date.now()));
     stamp();
 
-    const show = (text, type, id) => {
+    const show = (text, className) => {
         result?.replaceChildren();
         if (!text) return;
         const span = document.createElement("span");
-        span.id = id;
-        span.className = type;
+        span.className = className;
         span.textContent = text;
         result?.append(span);
     };
@@ -70,14 +69,14 @@ for (const form of document.querySelectorAll('form[action^="https://send.webform
             form.reset();
             stamp();
             // WebForms replies with success even to spam. Only a real, new submission gets
-            // #success, which Google Tag Manager counts as a lead. Spam (quarantined, or a
-            // honeypot drop with no id) and duplicates get the same message under another id.
+            // .success, which Google Tag Manager counts as a lead. Spam (quarantined, or a
+            // honeypot drop with no id) and duplicates get the same message with .spam.
             // A submission held because the monthly limit was reached is still a real lead.
             const isLead = (json.id || json.held) && !json.quarantined && !json.duplicate;
-            show("Your message has been sent.", "ok", isLead ? "success" : "received");
+            show("Your message has been sent.", isLead ? "ok success" : "ok spam");
         } catch (err) {
             const message = err instanceof TypeError ? "Could not reach the server. Please try again." : err.message;
-            show(message, "error", "failure");
+            show(message, "error failure");
         } finally {
             elements.forEach((element, i) => (element.disabled = wasDisabled[i]));
         }
